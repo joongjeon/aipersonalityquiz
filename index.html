@@ -1,0 +1,1468 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>내가 만약 AI라면? | AI 유형 테스트</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --chatgpt: #10A37F;
+    --gemini: #4285F4;
+    --claude: #D97757;
+    --deepseek: #1A56DB;
+    --copilot: #0078D4;
+    --perplexity: #20B2AA;
+    --bg: #0A0A0F;
+    --surface: #13131A;
+    --surface2: #1C1C28;
+    --text: #F0EFE8;
+    --muted: #888899;
+    --accent: #E8D5B0;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Starfield */
+  #stars {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background: radial-gradient(ellipse at 20% 50%, rgba(217,119,87,0.06) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 20%, rgba(66,133,244,0.06) 0%, transparent 60%),
+                radial-gradient(ellipse at 60% 80%, rgba(16,163,127,0.05) 0%, transparent 60%);
+  }
+  .star {
+    position: absolute; border-radius: 50%; background: white;
+    animation: twinkle var(--d) ease-in-out infinite var(--delay);
+  }
+  @keyframes twinkle { 0%,100%{opacity:0.1} 50%{opacity:0.8} }
+
+  /* Screens */
+  .screen {
+    position: relative; z-index: 1;
+    min-height: 100vh; display: none; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 24px 20px;
+  }
+  .screen.active { display: flex; }
+
+  /* INTRO */
+  #intro { text-align: center; }
+  .intro-badge {
+    display: inline-block;
+    font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--accent); border: 1px solid rgba(232,213,176,0.3);
+    padding: 6px 16px; border-radius: 100px; margin-bottom: 32px;
+    animation: fadeUp 0.6s ease both;
+  }
+  .intro-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(48px, 12vw, 88px);
+    line-height: 0.95;
+    letter-spacing: 0.02em;
+    margin-bottom: 8px;
+    animation: fadeUp 0.6s ease 0.1s both;
+  }
+  .intro-title span { color: var(--accent); }
+  .intro-sub {
+    font-size: 15px; color: var(--muted); line-height: 1.8;
+    margin-bottom: 40px;
+    animation: fadeUp 0.6s ease 0.2s both;
+    max-width: 320px;
+  }
+
+  /* AI preview chips */
+  .ai-chips {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    justify-content: center; margin-bottom: 48px;
+    animation: fadeUp 0.6s ease 0.3s both;
+  }
+  .chip {
+    display: flex; align-items: center; gap: 6px;
+    padding: 7px 14px; border-radius: 100px;
+    font-size: 12px; font-weight: 500;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.05);
+  }
+  .chip-dot { width: 7px; height: 7px; border-radius: 50%; }
+
+  .start-btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: var(--accent); color: #1a0f00;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 16px; font-weight: 700;
+    padding: 16px 40px; border-radius: 100px;
+    border: none; cursor: pointer;
+    animation: fadeUp 0.6s ease 0.4s both;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 0 40px rgba(232,213,176,0.2);
+  }
+  .start-btn:hover { transform: scale(1.04); box-shadow: 0 0 60px rgba(232,213,176,0.35); }
+  .start-btn:active { transform: scale(0.97); }
+
+  /* QUIZ */
+  #quiz { max-width: 520px; margin: 0 auto; width: 100%; }
+
+  .progress-bar-wrap {
+    width: 100%; background: rgba(255,255,255,0.08);
+    border-radius: 100px; height: 3px; margin-bottom: 36px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%; border-radius: 100px;
+    background: linear-gradient(90deg, var(--accent), #ff9f6b);
+    transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+  }
+  .q-counter {
+    text-align: center;
+    font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 20px;
+  }
+  .q-counter span { color: var(--accent); font-weight: 700; }
+
+  .question-card {
+    background: var(--surface);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 24px; padding: 32px 28px;
+    margin-bottom: 20px;
+  }
+  .question-emoji { font-size: 36px; margin-bottom: 16px; }
+  .question-text {
+    font-size: 18px; font-weight: 700; line-height: 1.6;
+    margin-bottom: 6px;
+  }
+  .question-hint { font-size: 13px; color: var(--muted); }
+
+  .options { display: flex; flex-direction: column; gap: 12px; }
+  .option-btn {
+    display: flex; align-items: center; gap: 14px;
+    background: var(--surface2);
+    border: 1.5px solid rgba(255,255,255,0.08);
+    border-radius: 16px; padding: 16px 20px;
+    cursor: pointer; text-align: left;
+    transition: all 0.2s;
+    animation: fadeUp 0.4s ease both;
+  }
+  .option-btn:nth-child(1) { animation-delay: 0.1s; }
+  .option-btn:nth-child(2) { animation-delay: 0.2s; }
+  .option-btn:hover { border-color: rgba(232,213,176,0.4); background: rgba(232,213,176,0.06); transform: translateX(4px); }
+  .option-btn:active { transform: scale(0.98); }
+  .option-btn.selected { border-color: var(--accent); background: rgba(232,213,176,0.1); }
+
+  .option-label {
+    width: 32px; height: 32px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700;
+    background: rgba(255,255,255,0.08);
+    color: var(--accent); flex-shrink: 0;
+  }
+  .option-text { font-size: 14px; font-weight: 500; line-height: 1.5; color: var(--text); }
+
+  /* LOADING */
+  #loading { text-align: center; }
+  .loading-orb {
+    width: 100px; height: 100px; border-radius: 50%;
+    margin: 0 auto 32px;
+    background: conic-gradient(from 0deg, #10A37F, #4285F4, #D97757, #1A56DB, #20B2AA, #10A37F);
+    animation: spin 1.5s linear infinite;
+    box-shadow: 0 0 60px rgba(16,163,127,0.3);
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-text { font-size: 16px; color: var(--muted); animation: pulse 1.5s ease infinite; }
+  @keyframes pulse { 0%,100%{opacity:0.5} 50%{opacity:1} }
+
+  /* RESULT */
+  #result { max-width: 400px; margin: 0 auto; width: 100%; text-align: center; padding-top: 20px; padding-bottom: 40px; }
+
+  .result-header {
+    font-size: 12px; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 16px;
+    animation: fadeUp 0.5s ease both;
+  }
+  .result-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 42px; letter-spacing: 0.05em;
+    margin-bottom: 4px;
+    animation: fadeUp 0.5s ease 0.1s both;
+  }
+
+  /* Result Card - the shareable one */
+  #result-card {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 28px;
+    padding: 32px 24px 28px;
+    margin: 20px auto 28px;
+    position: relative; overflow: hidden;
+    animation: scaleIn 0.6s cubic-bezier(0.34,1.56,0.64,1) 0.3s both;
+  }
+  @keyframes scaleIn { from{transform:scale(0.8);opacity:0} to{transform:scale(1);opacity:1} }
+
+  .card-glow {
+    position: absolute; inset: 0; border-radius: 28px; pointer-events: none;
+    opacity: 0.15;
+  }
+
+  /* SVG Illustration area */
+  .illust-wrap {
+    width: 160px; height: 160px; border-radius: 50%;
+    margin: 0 auto 20px;
+    display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+    border: 3px solid rgba(255,255,255,0.1);
+  }
+
+  .card-ai-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px; letter-spacing: 0.08em;
+    margin-bottom: 4px;
+  }
+  .card-ai-tagline {
+    font-size: 13px; color: var(--muted); margin-bottom: 20px; line-height: 1.6;
+  }
+
+  .card-divider {
+    height: 1px; background: rgba(255,255,255,0.07);
+    margin: 0 -24px 20px;
+  }
+
+  .traits { display: flex; flex-direction: column; gap: 10px; text-align: left; }
+  .trait {
+    display: flex; align-items: flex-start; gap: 10px;
+    font-size: 13px; line-height: 1.5; color: #c8c7d4;
+  }
+  .trait-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+  .trait strong { color: var(--text); font-weight: 600; }
+
+  .card-score-wrap {
+    margin-top: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+  }
+  .score-chip {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px; padding: 10px 12px; text-align: center;
+  }
+  .score-label { font-size: 10px; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; }
+  .score-val { font-size: 22px; font-weight: 700; margin-top: 2px; }
+
+  .card-footer {
+    margin-top: 22px; padding-top: 18px;
+    border-top: 1px solid rgba(255,255,255,0.07);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .card-footer-brand { font-size: 11px; color: var(--muted); }
+  .card-footer-badge {
+    font-size: 10px; padding: 4px 10px; border-radius: 100px;
+    font-weight: 700; letter-spacing: 0.05em;
+  }
+
+  /* Match bars */
+  .match-section { margin-top: 20px; text-align: left; }
+  .match-title { font-size: 11px; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 12px; }
+  .match-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .match-name { font-size: 12px; width: 75px; color: #c8c7d4; flex-shrink: 0; }
+  .match-bar-bg { flex: 1; height: 5px; background: rgba(255,255,255,0.08); border-radius: 100px; overflow: hidden; }
+  .match-bar-fill { height: 100%; border-radius: 100px; transition: width 1s ease; }
+  .match-pct { font-size: 11px; color: var(--muted); width: 32px; text-align: right; flex-shrink: 0; }
+
+  /* Action buttons */
+  .action-btns { display: flex; flex-direction: column; gap: 12px; animation: fadeUp 0.5s ease 0.8s both; }
+  .btn-save {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    width: 100%; padding: 16px;
+    background: var(--accent); color: #1a0f00;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-weight: 700; font-size: 15px;
+    border: none; border-radius: 100px; cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 0 30px rgba(232,213,176,0.2);
+  }
+  .btn-save:hover { transform: scale(1.03); box-shadow: 0 0 50px rgba(232,213,176,0.3); }
+  .btn-share {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    width: 100%; padding: 15px;
+    background: transparent; color: var(--text);
+    font-family: 'Noto Sans KR', sans-serif;
+    font-weight: 500; font-size: 14px;
+    border: 1.5px solid rgba(255,255,255,0.15); border-radius: 100px; cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-share:hover { border-color: rgba(255,255,255,0.4); background: rgba(255,255,255,0.05); }
+  .btn-sns-share {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    width: 100%; padding: 15px;
+    background: linear-gradient(135deg,#833ab4,#fd1d1d,#fcb045);
+    color: #fff;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-weight: 700; font-size: 15px;
+    border: none; border-radius: 100px; cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 0 30px rgba(253,29,29,0.25);
+  }
+  .btn-sns-share:hover { transform: scale(1.03); box-shadow: 0 0 50px rgba(253,29,29,0.35); }
+  .btn-sns-share:active { transform: scale(0.97); }
+  .btn-retry {
+    background: none; border: none; color: var(--muted);
+    font-size: 13px; cursor: pointer; text-decoration: underline;
+    font-family: 'Noto Sans KR', sans-serif; padding: 8px;
+    transition: color 0.2s;
+  }
+  .btn-retry:hover { color: var(--text); }
+
+  
+  .toast {
+    position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: rgba(16,163,127,0.9); color: white;
+    padding: 12px 24px; border-radius: 100px;
+    font-size: 14px; font-weight: 500;
+    opacity: 0; transition: all 0.3s;
+    pointer-events: none; white-space: nowrap; z-index: 200;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+
+  /* Score bar animation */
+  .bar-animated { animation: growBar 1s ease 0.6s both; }
+  @keyframes growBar { from{width:0!important} }
+</style>
+</head>
+<body>
+
+<div id="stars"></div>
+
+<!-- INTRO -->
+<div id="intro" class="screen active">
+  <div class="intro-badge">✦ AI 유형 테스트 ✦</div>
+  <h1 class="intro-title">내가 만약<br><span>AI</span>라면?</h1>
+  <p class="intro-sub">7개의 질문으로 알아보는<br>나의 AI 유형 — 내면 속 AI 페르소나 찾기</p>
+  <div class="ai-chips">
+    <div class="chip"><div class="chip-dot" style="background:#10A37F"></div>ChatGPT</div>
+    <div class="chip"><div class="chip-dot" style="background:#4285F4"></div>Gemini</div>
+    <div class="chip"><div class="chip-dot" style="background:#D97757"></div>Claude</div>
+    <div class="chip"><div class="chip-dot" style="background:#1A56DB"></div>DeepSeek</div>
+    <div class="chip"><div class="chip-dot" style="background:#0078D4"></div>Copilot</div>
+    <div class="chip"><div class="chip-dot" style="background:#20B2AA"></div>Perplexity</div>
+  </div>
+  <button class="start-btn" onclick="startQuiz()">
+    테스트 시작하기 →
+  </button>
+</div>
+
+<!-- QUIZ -->
+<div id="quiz" class="screen">
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="progressBar" style="width:0%"></div>
+  </div>
+  <div class="q-counter"><span id="qNum">1</span> / 7</div>
+  <div class="question-card">
+    <div class="question-emoji" id="qEmoji">🌅</div>
+    <div class="question-text" id="qText"></div>
+    <div class="question-hint" id="qHint"></div>
+  </div>
+  <div class="options" id="options"></div>
+</div>
+
+<!-- LOADING -->
+<div id="loading" class="screen">
+  <div class="loading-orb"></div>
+  <div class="loading-text">AI 유형 분석 중...</div>
+</div>
+
+<!-- RESULT -->
+<div id="result" class="screen">
+  <div class="result-header">당신의 AI 유형은</div>
+  <div class="result-title" id="resultTitle"></div>
+
+  <div id="result-card">
+    <div class="card-glow" id="cardGlow"></div>
+    <div class="illust-wrap" id="illustWrap">
+      <svg id="aiIllust" width="160" height="160" viewBox="0 0 160 160"></svg>
+    </div>
+    <div class="card-ai-name" id="cardName"></div>
+    <div class="card-ai-tagline" id="cardTagline"></div>
+    <div class="card-divider"></div>
+    <div class="traits" id="cardTraits"></div>
+    <div class="card-score-wrap" id="cardScores"></div>
+    <div class="match-section">
+      <div class="match-title">▸ 다른 AI와의 유사도</div>
+      <div id="matchBars"></div>
+    </div>
+    <div class="card-footer">
+      <div class="card-footer-brand">AI 유형 테스트 2026</div>
+      <div class="card-footer-badge" id="footerBadge"></div>
+    </div>
+  </div>
+
+  <div class="action-btns">
+    <button class="btn-save" onclick="saveCard()">📷 이미지로 저장하기</button>
+    <button class="btn-sns-share" onclick="shareCardToSNS()">📲 SNS 공유하기</button>
+    <button class="btn-retry" onclick="restartQuiz()">↩ 다시 테스트하기</button>
+  </div>
+</div>
+
+
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+const AI_TYPES = {
+  chatgpt: {
+    name: "ChatGPT",
+    color: "#10A37F",
+    colorDark: "#0A7A5E",
+    tagline: "친근하고 만능인 대화의 달인",
+    emoji: "🟢",
+    traits: [
+      { icon: "💬", label: "대화 능력", desc: "<strong>누구와도 자연스럽게</strong> 대화하는 타고난 커뮤니케이터" },
+      { icon: "🎯", label: "다재다능", desc: "코딩부터 글쓰기까지 <strong>못하는 게 없는 멀티플레이어</strong>" },
+      { icon: "🌍", label: "포용력", desc: "다양한 관점을 수용하고 <strong>어디서나 사랑받는</strong> 유형" },
+      { icon: "⚡", label: "즉각 반응", desc: "<strong>빠르고 명확한 답변</strong>으로 신뢰를 쌓는 실용주의자" }
+    ],
+    scores: { "소통력": 95, "창의성": 82, "실용성": 90, "친화력": 93 },
+    desc_scores: [
+      { label: "소통력", val: "A+" },
+      { label: "실용성", val: "A" },
+    ],
+    personality: "당신은 어떤 상황에서도 자연스럽게 녹아드는 대화의 고수입니다. 낯선 사람도 금세 편안하게 만드는 따뜻함과 실용적인 문제 해결 능력을 동시에 갖고 있어요."
+  },
+  gemini: {
+    name: "Gemini",
+    color: "#4285F4",
+    colorDark: "#2A65C9",
+    tagline: "데이터와 창의성을 넘나드는 융합형",
+    emoji: "🔵",
+    traits: [
+      { icon: "🔮", label: "멀티모달", desc: "글·이미지·소리를 아우르는 <strong>감각적 융합형 사고</strong>" },
+      { icon: "🔍", label: "정보 탐구", desc: "방대한 데이터에서 <strong>핵심을 꿰뚫는</strong> 탐정 같은 직관" },
+      { icon: "🌐", label: "연결성", desc: "구글 생태계처럼 <strong>모든 것을 연결하는</strong> 허브 기질" },
+      { icon: "✨", label: "혁신", desc: "기존 틀을 깨고 <strong>새로운 가능성을 탐색</strong>하는 개척자" }
+    ],
+    scores: { "분석력": 94, "창의성": 88, "연결성": 91, "혁신성": 86 },
+    desc_scores: [
+      { label: "분석력", val: "A+" },
+      { label: "창의성", val: "A" },
+    ],
+    personality: "당신은 전형적인 경계를 무너뜨리는 융합형 인재입니다. 논리와 감성, 데이터와 직관을 자유자재로 오가며 남들이 보지 못한 연결고리를 발견하는 능력이 탁월해요."
+  },
+  claude: {
+    name: "Claude",
+    color: "#D97757",
+    colorDark: "#A85A3C",
+    tagline: "깊이 있는 사유와 공감의 철학자",
+    emoji: "🟠",
+    traits: [
+      { icon: "🧠", label: "깊은 사유", desc: "표면 너머를 탐구하는 <strong>철학적 깊이</strong>의 소유자" },
+      { icon: "💛", label: "공감 능력", desc: "상대방의 감정을 섬세하게 읽어내는 <strong>높은 EQ</strong>" },
+      { icon: "✍️", label: "표현력", desc: "생각을 아름답고 정확하게 전달하는 <strong>언어의 장인</strong>" },
+      { icon: "⚖️", label: "균형감", desc: "다양한 관점을 공정하게 바라보는 <strong>신중한 균형감각</strong>" }
+    ],
+    scores: { "공감력": 96, "표현력": 93, "깊이": 91, "균형감": 89 },
+    desc_scores: [
+      { label: "공감력", val: "S" },
+      { label: "표현력", val: "A+" },
+    ],
+    personality: "당신은 단순한 답보다 본질적인 이해를 추구합니다. 대화 상대를 깊이 이해하고 섬세하게 반응하는 당신 곁에 있으면 진심으로 이해받는다는 느낌이 들어요."
+  },
+  deepseek: {
+    name: "DeepSeek",
+    color: "#1A56DB",
+    colorDark: "#1040A8",
+    tagline: "효율과 논리로 무장한 전략가",
+    emoji: "💙",
+    traits: [
+      { icon: "⚙️", label: "논리성", desc: "복잡한 문제를 <strong>체계적이고 효율적으로</strong> 분해하는 공학적 사고" },
+      { icon: "💡", label: "혁신 추구", desc: "기존 방식에 얽매이지 않는 <strong>파격적인 접근법</strong>" },
+      { icon: "🔬", label: "연구 기질", desc: "깊이 파고드는 <strong>학구적 탐구심</strong>과 집요함" },
+      { icon: "💎", label: "가성비 천재", desc: "최소 자원으로 최대 효과를 내는 <strong>전략적 효율주의</strong>" }
+    ],
+    scores: { "논리력": 97, "효율성": 94, "탐구력": 90, "혁신성": 88 },
+    desc_scores: [
+      { label: "논리력", val: "S" },
+      { label: "효율성", val: "A+" },
+    ],
+    personality: "당신은 감정보다 데이터를 신뢰하는 냉철한 전략가입니다. 불필요한 것을 제거하고 핵심에 집중하는 탁월한 능력으로 어떤 난관도 돌파구를 찾아냅니다."
+  },
+  copilot: {
+    name: "MS Copilot",
+    color: "#0078D4",
+    colorDark: "#005A9E",
+    tagline: "팀워크와 생산성의 든든한 조력자",
+    emoji: "🪟",
+    traits: [
+      { icon: "🤝", label: "협업 능력", desc: "혼자보다 함께할 때 더 빛나는 <strong>팀의 핵심 조력자</strong>" },
+      { icon: "📋", label: "업무 효율", desc: "체계적인 계획과 실행으로 <strong>생산성을 극대화</strong>하는 스타일" },
+      { icon: "🔒", label: "신뢰성", desc: "약속을 철저히 지키고 <strong>일관성과 안정감</strong>을 주는 타입" },
+      { icon: "🏗️", label: "구조화", desc: "복잡한 상황도 <strong>명확한 구조로 정리</strong>하는 정리의 달인" }
+    ],
+    scores: { "협업력": 93, "신뢰성": 95, "생산성": 92, "구조화": 90 },
+    desc_scores: [
+      { label: "신뢰성", val: "A+" },
+      { label: "협업력", val: "A+" },
+    ],
+    personality: "당신은 팀에서 없어서는 안 될 안정적인 기둥입니다. 화려하진 않아도 가장 믿을 수 있고, 시스템과 구조를 통해 주변 모두의 역량을 끌어올리는 실력자예요."
+  },
+  perplexity: {
+    name: "Perplexity",
+    color: "#20B2AA",
+    colorDark: "#158080",
+    tagline: "진실을 추적하는 호기심 탐정",
+    emoji: "🔵",
+    traits: [
+      { icon: "🔎", label: "탐구 정신", desc: "의문이 생기면 끝까지 파고드는 <strong>타고난 탐정 기질</strong>" },
+      { icon: "📰", label: "정보 큐레이션", desc: "방대한 정보 속에서 <strong>진짜 가치 있는 것만</strong> 골라내는 안목" },
+      { icon: "📌", label: "출처 중시", desc: "근거 없는 말은 하지 않는 <strong>팩트 체크의 달인</strong>" },
+      { icon: "🌊", label: "실시간 감각", desc: "지금 이 순간 벌어지는 일에 <strong>가장 빠르게 반응</strong>하는 감각" }
+    ],
+    scores: { "호기심": 96, "정확성": 92, "속도": 89, "큐레이션": 94 },
+    desc_scores: [
+      { label: "호기심", val: "S" },
+      { label: "정확성", val: "A+" },
+    ],
+    personality: "당신은 '왜?'라는 질문을 멈추지 않는 진정한 탐구자입니다. 당연한 것에 의문을 제기하고 출처를 확인하며 진실에 다가가는 당신의 집요함은 진정한 지적 능력입니다."
+  }
+};
+
+const QUESTIONS = [
+  {
+    emoji: "☀️",
+    text: "아침에 눈을 떴을 때, 나는?",
+    hint: "솔직하게! 진짜 내 아침 모습을 골라봐요",
+    options: [
+      { text: "알람 끄자마자 뉴스·SNS 훑기 — 세상이 돌아가는지 확인부터", scores: { perplexity: 3, gemini: 2 } },
+      { text: "오늘 할 일 머릿속 정리 완료 후 체크리스트 작성", scores: { copilot: 3, deepseek: 1 } },
+      { text: "반쯤 잠든 채 이런저런 상상... 5분만 더가 30분이 됨", scores: { claude: 3, gemini: 1 } },
+      { text: "그냥 일어나서 바로 뭔가 시작함 — 생각보다 행동이 빠른 타입", scores: { chatgpt: 3, copilot: 1 } }
+    ]
+  },
+  {
+    emoji: "💬",
+    text: "친구가 '나 요즘 너무 힘들어...' 라고 카톡을 보냈다",
+    hint: "당신의 첫 반응은?",
+    options: [
+      { text: "'많이 힘들었겠다 ㅜ 얘기 다 들어줄게' — 감정 공감 우선", scores: { claude: 3, chatgpt: 1 } },
+      { text: "'뭐가 문제야? 이렇게 해봐' — 원인 파악 + 해결책 3가지 바로 제시", scores: { deepseek: 3, copilot: 1 } },
+      { text: "'이런 경우엔 보통 이런 게 효과있대' — 사례 찾아서 링크 공유", scores: { perplexity: 3, gemini: 1 } },
+      { text: "'ㅋㅋ 나와 밥 먹자!' — 일단 분위기 전환하고 직접 만나기", scores: { chatgpt: 3, claude: 1 } }
+    ]
+  },
+  {
+    emoji: "🎯",
+    text: "새 프로젝트 시작! 나의 첫 행동은?",
+    hint: "당신의 시작 방식을 고르세요",
+    options: [
+      { text: "일단 뭐든 만들어보기 — 완성보다 빠른 시도가 먼저", scores: { chatgpt: 3, gemini: 1 } },
+      { text: "유사 사례 수집 → 분석 → 완벽한 계획 수립 후 시작", scores: { deepseek: 3, perplexity: 2 } },
+      { text: "팀원들 모아서 브레인스토밍 — 같이 만드는 게 더 좋음", scores: { copilot: 3, chatgpt: 1 } },
+      { text: "'왜 이 프로젝트를 해야 하는가' 핵심 질문부터 충분히 생각", scores: { claude: 3, perplexity: 1 } }
+    ]
+  },
+  {
+    emoji: "🔍",
+    text: "모르는 단어나 개념을 마주쳤을 때",
+    hint: "나의 반응은?",
+    options: [
+      { text: "일단 대충 넘어감 — 문맥으로 파악되면 그만", scores: { chatgpt: 2, gemini: 1 } },
+      { text: "위키·논문까지 파고드는 심층 탐구 시작", scores: { deepseek: 3, perplexity: 1 } },
+      { text: "여러 출처 교차 검색해서 가장 신뢰할 만한 정보 확인", scores: { perplexity: 3, claude: 2 } },
+      { text: "연관 개념까지 통째로 이해해서 나만의 언어로 정리", scores: { gemini: 3, claude: 1 } }
+    ]
+  },
+  {
+    emoji: "👥",
+    text: "팀 프로젝트, 나의 자연스러운 포지션은?",
+    hint: "남들이 봐도 이렇다고 할 것 같은 역할",
+    options: [
+      { text: "일정·소통 관리 + 팀 분위기 메이커 겸 조율자", scores: { copilot: 3, chatgpt: 1 } },
+      { text: "새로운 아이디어 폭발 + 크리에이티브 총괄", scores: { gemini: 3, claude: 1 } },
+      { text: "어려운 부분은 내가 맡을게 — 혼자 조용히 해결하는 에이스", scores: { deepseek: 3, claude: 1 } },
+      { text: "꼼꼼한 검토·팩트체크 — 틀린 거 그냥 못 넘기는 타입", scores: { perplexity: 3, deepseek: 1 } }
+    ]
+  },
+  {
+    emoji: "🛍",
+    text: "쇼핑할 때 나는?",
+    hint: "가장 가까운 내 쇼핑 스타일은?",
+    options: [
+      { text: "비교 앱·리뷰 정독 필수 — 충분히 알아봐야 살 수 있음", scores: { perplexity: 3, deepseek: 1 } },
+      { text: "마음에 들면 그냥 삼 — 고민보다 행동이 빠름", scores: { chatgpt: 3, copilot: 1 } },
+      { text: "실용성·가성비 완벽 계산 후 최적 선택 결정", scores: { copilot: 3, deepseek: 1 } },
+      { text: "분위기·감성에 꽂히면 삼 — 데이터보다 직관을 믿는 편", scores: { claude: 3, gemini: 2 } }
+    ]
+  },
+  {
+    emoji: "🌙",
+    text: "오늘 하루도 끝! 자유로운 저녁 시간에 나는?",
+    hint: "솔직한 내 휴식 방식은?",
+    options: [
+      { text: "새로운 콘텐츠·트렌드 탐색 — 보다 보면 영감이 넘침", scores: { gemini: 3, perplexity: 1 } },
+      { text: "오늘 하루 회고 + 내일 할 일 정리 후 개운하게 마무리", scores: { copilot: 3, deepseek: 1 } },
+      { text: "좋아하는 책·영상에 깊이 빠져드는 몰입의 시간", scores: { claude: 3, deepseek: 1 } },
+      { text: "그냥 즉흥적으로 하고 싶은 거 막 해봄 — 계획 없는 게 최고", scores: { chatgpt: 3, gemini: 1 } }
+    ]
+  }
+];
+
+// SVG Illustrations for each AI type
+const ILLUSTRATIONS = {
+  chatgpt: `
+    <defs>
+      <radialGradient id="bg_cg" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#1a3d2e"/>
+        <stop offset="100%" stop-color="#0d1f17"/>
+      </radialGradient>
+    </defs>
+    <circle cx="80" cy="80" r="80" fill="url(#bg_cg)"/>
+    <!-- Body -->
+    <ellipse cx="80" cy="105" rx="38" ry="28" fill="#10A37F" opacity="0.9"/>
+    <!-- Head -->
+    <circle cx="80" cy="65" r="32" fill="#10A37F"/>
+    <!-- Face shine -->
+    <circle cx="80" cy="65" r="28" fill="#15BF96" opacity="0.4"/>
+    <!-- Eyes -->
+    <circle cx="69" cy="60" r="7" fill="white"/>
+    <circle cx="91" cy="60" r="7" fill="white"/>
+    <circle cx="71" cy="61" r="4" fill="#0A7A5E"/>
+    <circle cx="93" cy="61" r="4" fill="#0A7A5E"/>
+    <circle cx="72" cy="60" r="1.5" fill="white"/>
+    <circle cx="94" cy="60" r="1.5" fill="white"/>
+    <!-- Smile -->
+    <path d="M68 72 Q80 82 92 72" stroke="white" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <!-- Chat bubble -->
+    <rect x="98" y="28" width="34" height="22" rx="8" fill="white" opacity="0.9"/>
+    <circle cx="107" cy="39" r="2" fill="#10A37F"/>
+    <circle cx="115" cy="39" r="2" fill="#10A37F"/>
+    <circle cx="123" cy="39" r="2" fill="#10A37F"/>
+    <path d="M98 46 L94 52 L106 46" fill="white" opacity="0.9"/>
+    <!-- Sparkles -->
+    <text x="22" y="38" font-size="14" opacity="0.7">✦</text>
+    <text x="10" y="70" font-size="10" opacity="0.5">✦</text>
+  `,
+  gemini: `
+    <defs>
+      <radialGradient id="bg_gm" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#1a2a4a"/>
+        <stop offset="100%" stop-color="#0d1525"/>
+      </radialGradient>
+      <linearGradient id="gem_g" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#4285F4"/>
+        <stop offset="50%" stop-color="#EA4335"/>
+        <stop offset="100%" stop-color="#FBBC04"/>
+      </linearGradient>
+    </defs>
+    <circle cx="80" cy="80" r="80" fill="url(#bg_gm)"/>
+    <!-- Robot body -->
+    <rect x="52" y="90" width="56" height="42" rx="12" fill="#1a3a6e"/>
+    <!-- Robot head -->
+    <rect x="48" y="44" width="64" height="52" rx="14" fill="#2a4a8e"/>
+    <!-- Visor -->
+    <rect x="55" y="54" width="50" height="24" rx="8" fill="#0d1a35"/>
+    <!-- Eyes - Gemini stars -->
+    <polygon points="69,60 71,66 77,66 72,70 74,76 69,72 64,76 66,70 61,66 67,66" fill="#4285F4" opacity="0.9"/>
+    <polygon points="91,60 93,66 99,66 94,70 96,76 91,72 86,76 88,70 83,66 89,66" fill="#EA4335" opacity="0.9"/>
+    <!-- Antenna -->
+    <line x1="80" y1="44" x2="80" y2="28" stroke="#4285F4" stroke-width="2.5"/>
+    <circle cx="80" cy="25" r="5" fill="#FBBC04"/>
+    <!-- Mouth indicator -->
+    <rect x="64" y="83" width="32" height="4" rx="2" fill="#4285F4" opacity="0.6"/>
+    <!-- Side panels -->
+    <rect x="40" y="95" width="10" height="20" rx="5" fill="#1a3a6e"/>
+    <rect x="110" y="95" width="10" height="20" rx="5" fill="#1a3a6e"/>
+    <!-- Color dots -->
+    <circle cx="62" cy="97" r="3" fill="#4285F4"/>
+    <circle cx="72" cy="97" r="3" fill="#EA4335"/>
+    <circle cx="82" cy="97" r="3" fill="#FBBC04"/>
+    <circle cx="92" cy="97" r="3" fill="#34A853"/>
+  `,
+  claude: `
+    <defs>
+      <radialGradient id="bg_cl" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#3d1f10"/>
+        <stop offset="100%" stop-color="#1a0d05"/>
+      </radialGradient>
+    </defs>
+    <circle cx="80" cy="80" r="80" fill="url(#bg_cl)"/>
+    <!-- Flowing robe -->
+    <ellipse cx="80" cy="108" rx="44" ry="32" fill="#D97757" opacity="0.7"/>
+    <ellipse cx="80" cy="105" rx="36" ry="26" fill="#C96040"/>
+    <!-- Head -->
+    <circle cx="80" cy="62" r="34" fill="#E08B6A"/>
+    <!-- Inner glow -->
+    <circle cx="80" cy="58" r="26" fill="#F0A080" opacity="0.5"/>
+    <!-- Eyes - thoughtful -->
+    <ellipse cx="68" cy="58" rx="8" ry="7" fill="white"/>
+    <ellipse cx="92" cy="58" rx="8" ry="7" fill="white"/>
+    <circle cx="70" cy="59" r="5" fill="#6B3520"/>
+    <circle cx="94" cy="59" r="5" fill="#6B3520"/>
+    <circle cx="71" cy="57.5" r="2" fill="white"/>
+    <circle cx="95" cy="57.5" r="2" fill="white"/>
+    <!-- Gentle expression -->
+    <path d="M70 73 Q80 79 90 73" stroke="#6B3520" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <!-- Book/scroll -->
+    <rect x="22" y="72" width="22" height="28" rx="3" fill="#E8D5B0" opacity="0.85"/>
+    <line x1="26" y1="79" x2="40" y2="79" stroke="#C0A878" stroke-width="1.5"/>
+    <line x1="26" y1="84" x2="40" y2="84" stroke="#C0A878" stroke-width="1.5"/>
+    <line x1="26" y1="89" x2="36" y2="89" stroke="#C0A878" stroke-width="1.5"/>
+    <!-- Halo -->
+    <ellipse cx="80" cy="28" rx="24" ry="6" fill="none" stroke="#F0C080" stroke-width="2" opacity="0.6"/>
+    <!-- Sparkle dots -->
+    <circle cx="118" cy="42" r="2" fill="#F0C080" opacity="0.7"/>
+    <circle cx="125" cy="55" r="1.5" fill="#F0C080" opacity="0.5"/>
+    <circle cx="120" cy="68" r="1" fill="#F0C080" opacity="0.4"/>
+  `,
+  deepseek: `
+    <defs>
+      <radialGradient id="bg_ds" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#0d1a40"/>
+        <stop offset="100%" stop-color="#050a1a"/>
+      </radialGradient>
+      <linearGradient id="circuit" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#1A56DB"/>
+        <stop offset="100%" stop-color="#4A8FFF"/>
+      </linearGradient>
+    </defs>
+    <circle cx="80" cy="80" r="80" fill="url(#bg_ds)"/>
+    <!-- Circuit lines -->
+    <line x1="20" y1="80" x2="45" y2="80" stroke="#1A56DB" stroke-width="1" opacity="0.5"/>
+    <line x1="115" y1="80" x2="140" y2="80" stroke="#1A56DB" stroke-width="1" opacity="0.5"/>
+    <line x1="80" y1="20" x2="80" y2="42" stroke="#1A56DB" stroke-width="1" opacity="0.5"/>
+    <circle cx="20" cy="80" r="3" fill="#1A56DB" opacity="0.6"/>
+    <circle cx="140" cy="80" r="3" fill="#1A56DB" opacity="0.6"/>
+    <!-- Body armor -->
+    <rect x="50" y="92" width="60" height="40" rx="8" fill="#0d2060"/>
+    <!-- Grid pattern on chest -->
+    <line x1="55" y1="100" x2="105" y2="100" stroke="#1A56DB" stroke-width="0.5" opacity="0.4"/>
+    <line x1="55" y1="108" x2="105" y2="108" stroke="#1A56DB" stroke-width="0.5" opacity="0.4"/>
+    <line x1="55" y1="116" x2="105" y2="116" stroke="#1A56DB" stroke-width="0.5" opacity="0.4"/>
+    <!-- Head - angular -->
+    <rect x="46" y="38" width="68" height="58" rx="10" fill="#1020508"/>
+    <rect x="46" y="38" width="68" height="58" rx="10" fill="#102050"/>
+    <!-- Visor strip -->
+    <rect x="52" y="52" width="56" height="22" rx="5" fill="#0a1535"/>
+    <!-- Eyes - scanning lines -->
+    <rect x="58" y="58" width="18" height="10" rx="3" fill="#1A56DB"/>
+    <rect x="84" y="58" width="18" height="10" rx="3" fill="#1A56DB"/>
+    <!-- Scan line animation effect -->
+    <rect x="60" y="61" width="14" height="2" rx="1" fill="#7AAFFF" opacity="0.9"/>
+    <rect x="86" y="61" width="14" height="2" rx="1" fill="#7AAFFF" opacity="0.9"/>
+    <!-- Chin indicator -->
+    <rect x="68" y="86" width="24" height="5" rx="2.5" fill="#1A56DB" opacity="0.7"/>
+    <!-- Top sensor -->
+    <rect x="70" y="30" width="20" height="10" rx="4" fill="#1A56DB" opacity="0.8"/>
+    <circle cx="80" cy="35" r="3" fill="#7AAFFF"/>
+  `,
+  copilot: `
+    <defs>
+      <radialGradient id="bg_cp" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#0d2040"/>
+        <stop offset="100%" stop-color="#050f20"/>
+      </radialGradient>
+    </defs>
+    <circle cx="80" cy="80" r="80" fill="url(#bg_cp)"/>
+    <!-- Wings / cape -->
+    <path d="M80 75 L38 110 L50 95 Z" fill="#0078D4" opacity="0.5"/>
+    <path d="M80 75 L122 110 L110 95 Z" fill="#0078D4" opacity="0.5"/>
+    <!-- Body -->
+    <ellipse cx="80" cy="108" rx="36" ry="26" fill="#005A9E"/>
+    <!-- Suit detail -->
+    <rect x="72" y="92" width="16" height="30" rx="4" fill="#0078D4" opacity="0.5"/>
+    <!-- Head -->
+    <circle cx="80" cy="62" r="32" fill="#0078D4"/>
+    <!-- Helmet shine -->
+    <circle cx="80" cy="58" r="26" fill="#2090E4" opacity="0.35"/>
+    <!-- Eyes - calm, confident -->
+    <ellipse cx="69" cy="58" rx="7.5" ry="7" fill="white"/>
+    <ellipse cx="91" cy="58" rx="7.5" ry="7" fill="white"/>
+    <circle cx="71" cy="59" r="4.5" fill="#003D7A"/>
+    <circle cx="93" cy="59" r="4.5" fill="#003D7A"/>
+    <circle cx="72" cy="57.5" r="1.8" fill="white"/>
+    <circle cx="94" cy="57.5" r="1.8" fill="white"/>
+    <!-- Confident smile -->
+    <path d="M69 71 Q80 80 91 71" stroke="white" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <!-- Windows logo on chest -->
+    <rect x="74" y="100" width="6" height="6" rx="1" fill="#F3F2F1" opacity="0.8"/>
+    <rect x="81" y="100" width="6" height="6" rx="1" fill="#F3F2F1" opacity="0.8"/>
+    <rect x="74" y="107" width="6" height="6" rx="1" fill="#F3F2F1" opacity="0.8"/>
+    <rect x="81" y="107" width="6" height="6" rx="1" fill="#F3F2F1" opacity="0.8"/>
+    <!-- Star badge -->
+    <circle cx="112" cy="40" r="12" fill="#FFB900"/>
+    <text x="112" y="45" text-anchor="middle" font-size="14">★</text>
+  `,
+  perplexity: `
+    <defs>
+      <radialGradient id="bg_px" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#0d2d2d"/>
+        <stop offset="100%" stop-color="#051515"/>
+      </radialGradient>
+    </defs>
+    <circle cx="80" cy="80" r="80" fill="url(#bg_px)"/>
+    <!-- Coat/detective -->
+    <path d="M44 130 L50 88 L80 100 L110 88 L116 130 Z" fill="#155550" opacity="0.8"/>
+    <!-- Body -->
+    <ellipse cx="80" cy="104" rx="36" ry="28" fill="#0F5A55"/>
+    <!-- Magnifying glass -->
+    <circle cx="118" cy="72" r="16" fill="none" stroke="#20B2AA" stroke-width="3.5"/>
+    <circle cx="118" cy="72" r="10" fill="#20B2AA" opacity="0.15"/>
+    <line x1="108" y1="82" x2="98" y2="92" stroke="#20B2AA" stroke-width="3.5" stroke-linecap="round"/>
+    <!-- Head -->
+    <circle cx="72" cy="62" r="30" fill="#1A8A85"/>
+    <!-- Hat brim -->
+    <ellipse cx="72" cy="34" rx="34" ry="7" fill="#0d4440"/>
+    <rect x="52" y="28" width="40" height="14" rx="4" fill="#0F5A55"/>
+    <!-- Eyes - investigating -->
+    <ellipse cx="62" cy="62" rx="8" ry="7.5" fill="white"/>
+    <ellipse cx="84" cy="62" rx="8" ry="7.5" fill="white"/>
+    <!-- One eye bigger (magnifying glass effect) -->
+    <circle cx="84" cy="63" r="5.5" fill="#0d4440"/>
+    <circle cx="62" cy="63" r="4" fill="#0d4440"/>
+    <circle cx="63" cy="61.5" r="1.5" fill="white"/>
+    <circle cx="85" cy="61.5" r="2" fill="white"/>
+    <!-- Smirk -->
+    <path d="M62 76 Q72 82 80 76" stroke="white" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <!-- Question marks -->
+    <text x="20" y="50" font-size="18" fill="#20B2AA" opacity="0.5" font-weight="bold">?</text>
+    <text x="28" y="72" font-size="12" fill="#20B2AA" opacity="0.3" font-weight="bold">?</text>
+  `
+};
+
+// ============================================================
+// PLATFORM DETECTION
+// ============================================================
+var _ua = navigator.userAgent || '';
+var _isIOS = /iPhone|iPad|iPod/i.test(_ua);
+var _isAndroid = /Android/i.test(_ua);
+var _isAndroidWebView = _isAndroid && (
+  /wv/i.test(_ua) ||
+  (/Version\/[\d.]+/.test(_ua) && !/Chrome\/[\d.]+/.test(_ua))
+);
+var _isAndroidBrowser = _isAndroid && !_isAndroidWebView;
+
+// ============================================================
+// CANVAS CACHE — 결과 화면 진입 시 미리 렌더링
+// ============================================================
+var _cachedCanvas = null;
+var _cachedBlob   = null;
+var _cacheReady   = false;
+
+function prepareShareImage() {
+  _cachedCanvas = null;
+  _cachedBlob   = null;
+  _cacheReady   = false;
+  buildShareCanvas().then(function(result) {
+    _cachedCanvas = result.canvas;
+    result.canvas.toBlob(function(blob) {
+      _cachedBlob  = blob;
+      _cacheReady  = true;
+    }, 'image/png');
+  }).catch(function(e) { console.warn('canvas prep error:', e); });
+}
+
+// ============================================================
+// STATE
+// ============================================================
+let currentQ = 0;
+let scores = { chatgpt:0, gemini:0, claude:0, deepseek:0, copilot:0, perplexity:0 };
+let answers = [];
+
+// ============================================================
+// STARS
+// ============================================================
+function createStars() {
+  const container = document.getElementById('stars');
+  for(let i=0; i<60; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() * 2 + 0.5;
+    s.style.cssText = `
+      width:${size}px;height:${size}px;
+      left:${Math.random()*100}%;top:${Math.random()*100}%;
+      --d:${2+Math.random()*4}s;--delay:${-Math.random()*4}s
+    `;
+    container.appendChild(s);
+  }
+}
+
+// ============================================================
+// QUIZ
+// ============================================================
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function startQuiz() {
+  currentQ = 0;
+  scores = { chatgpt:0, gemini:0, claude:0, deepseek:0, copilot:0, perplexity:0 };
+  answers = [];
+  showScreen('quiz');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = QUESTIONS[currentQ];
+  document.getElementById('progressBar').style.width = `${(currentQ/7)*100}%`;
+  document.getElementById('qNum').textContent = currentQ + 1;
+  document.getElementById('qEmoji').textContent = q.emoji;
+  document.getElementById('qText').textContent = q.text;
+  document.getElementById('qHint').textContent = q.hint;
+
+  const optsEl = document.getElementById('options');
+  optsEl.innerHTML = '';
+  const labels = ['A','B','C','D'];
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<div class="option-label">${labels[i]||i+1}</div><div class="option-text">${opt.text}</div>`;
+    btn.onclick = () => selectAnswer(i, btn);
+    optsEl.appendChild(btn);
+  });
+}
+
+function selectAnswer(i, btn) {
+  document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+
+  const q = QUESTIONS[currentQ];
+  const s = q.options[i].scores;
+  Object.entries(s).forEach(([k,v]) => { scores[k] = (scores[k]||0) + v; });
+  answers.push(i);
+
+  setTimeout(() => {
+    currentQ++;
+    if(currentQ >= QUESTIONS.length) {
+      showLoading();
+    } else {
+      renderQuestion();
+    }
+  }, 380);
+}
+
+function showLoading() {
+  showScreen('loading');
+  setTimeout(() => showResult(), 2000);
+}
+
+// ============================================================
+// RESULT
+// ============================================================
+function showResult() {
+  const sorted = Object.entries(scores).sort((a,b) => b[1]-a[1]);
+  const topKey = sorted[0][0];
+  const ai = AI_TYPES[topKey];
+
+  document.getElementById('resultTitle').textContent = ai.name;
+  document.getElementById('resultTitle').style.color = ai.color;
+
+  // Card styling
+  const card = document.getElementById('result-card');
+  card.style.borderColor = ai.color + '44';
+  document.getElementById('cardGlow').style.background =
+    `radial-gradient(circle at 50% 0%, ${ai.color}33, transparent 70%)`;
+
+  // Illustration
+  const wrap = document.getElementById('illustWrap');
+  wrap.style.background = `radial-gradient(circle, ${ai.color}33, ${ai.color}11)`;
+  wrap.style.borderColor = ai.color + '66';
+  document.getElementById('aiIllust').innerHTML = ILLUSTRATIONS[topKey];
+
+  document.getElementById('cardName').textContent = ai.name;
+  document.getElementById('cardName').style.color = ai.color;
+  document.getElementById('cardTagline').textContent = ai.tagline;
+
+  // Traits
+  const traitsEl = document.getElementById('cardTraits');
+  traitsEl.innerHTML = ai.traits.map(t =>
+    `<div class="trait"><span class="trait-icon">${t.icon}</span><span>${t.desc}</span></div>`
+  ).join('');
+
+  // Score chips
+  const scoresEl = document.getElementById('cardScores');
+  scoresEl.innerHTML = ai.desc_scores.map(s =>
+    `<div class="score-chip">
+      <div class="score-label">${s.label}</div>
+      <div class="score-val" style="color:${ai.color}">${s.val}</div>
+    </div>`
+  ).join('');
+
+  // Match bars
+  const totalScore = Object.values(scores).reduce((a,b)=>a+b,0) || 1;
+  const matchEl = document.getElementById('matchBars');
+  matchEl.innerHTML = sorted.map(([key, val]) => {
+    const a = AI_TYPES[key];
+    const pct = Math.round((val / totalScore) * 100);
+    return `<div class="match-row">
+      <div class="match-name">${a.name}</div>
+      <div class="match-bar-bg">
+        <div class="match-bar-fill bar-animated" style="width:${pct}%;background:${a.color}"></div>
+      </div>
+      <div class="match-pct">${pct}%</div>
+    </div>`;
+  }).join('');
+
+  // Footer badge
+  const badge = document.getElementById('footerBadge');
+  badge.textContent = ai.name;
+  badge.style.background = ai.color + '33';
+  badge.style.color = ai.color;
+  badge.style.border = `1px solid ${ai.color}66`;
+
+  showScreen('result');
+  prepareShareImage(); // 미리 캔버스 렌더링
+}
+
+// ============================================================
+// SAVE — Pure Canvas renderer (no html2canvas)
+// ============================================================
+
+function rrPath(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x+r, y);
+  ctx.lineTo(x+w-r, y); ctx.quadraticCurveTo(x+w, y, x+w, y+r);
+  ctx.lineTo(x+w, y+h-r); ctx.quadraticCurveTo(x+w, y+h, x+w-r, y+h);
+  ctx.lineTo(x+r, y+h); ctx.quadraticCurveTo(x, y+h, x, y+h-r);
+  ctx.lineTo(x, y+r); ctx.quadraticCurveTo(x, y, x+r, y);
+  ctx.closePath();
+}
+
+// Hex to rgba helper
+function hexA(hex, a) {
+  const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+  return `rgba(${r},${g},${b},${a})`;
+}
+
+// Wrap text to lines
+function wrapText(ctx, text, maxWidth) {
+  const words = text.split('');
+  const lines = []; let line = '';
+  // For CJK, wrap by pixel width
+  for(let ch of text) {
+    const test = line + ch;
+    if(ctx.measureText(test).width > maxWidth && line.length > 0) {
+      lines.push(line); line = ch;
+    } else { line = test; }
+  }
+  if(line) lines.push(line);
+  return lines;
+}
+
+// Draw SVG character onto canvas via Image
+function drawCharacter(ctx, topKey, cx, cy, size) {
+  return new Promise(resolve => {
+    const svgContent = ILLUSTRATIONS[topKey];
+    const fullSVG = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 160 160">${svgContent}</svg>`;
+    const blob = new Blob([fullSVG], {type:'image/svg+xml'});
+    const url = URL.createObjectURL(blob);
+    const img = new Image();
+    img.onload = () => {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, size/2, 0, Math.PI*2);
+      ctx.clip();
+      ctx.drawImage(img, cx - size/2, cy - size/2, size, size);
+      ctx.restore();
+      URL.revokeObjectURL(url);
+      resolve();
+    };
+    img.onerror = () => { resolve(); };
+    img.src = url;
+  });
+}
+
+// ── buildShareCanvas: 1080×1350 공용 캔버스 생성 ──────────────
+async function buildShareCanvas() {
+  const sorted = Object.entries(scores).sort((a,b) => b[1]-a[1]);
+  const topKey = sorted[0][0];
+  const ai = AI_TYPES[topKey];
+
+  // 1080×1350 (인스타 4:5 최적 비율) 고해상도
+  const W = 1080, H = 1350;
+  const canvas = document.createElement('canvas');
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d');
+
+  // ── BACKGROUND ──────────────────────────────────────────────
+  ctx.fillStyle = '#08080F';
+  ctx.fillRect(0, 0, W, H);
+
+  // Top radial glow
+  const gTop = ctx.createRadialGradient(W/2, 0, 0, W/2, 0, 600);
+  gTop.addColorStop(0, hexA(ai.color, 0.30));
+  gTop.addColorStop(0.6, hexA(ai.color, 0.08));
+  gTop.addColorStop(1, hexA(ai.color, 0));
+  ctx.fillStyle = gTop;
+  ctx.fillRect(0, 0, W, H);
+
+  // Bottom glow
+  const gBot = ctx.createRadialGradient(W/2, H, 0, W/2, H, 500);
+  gBot.addColorStop(0, hexA(ai.color, 0.12));
+  gBot.addColorStop(1, hexA(ai.color, 0));
+  ctx.fillStyle = gBot;
+  ctx.fillRect(0, 0, W, H);
+
+  // Subtle star dots
+  const starPositions = [[80,90],[980,120],[150,400],[920,600],[60,900],[1000,1100],[200,1250],[880,1300]];
+  starPositions.forEach(([sx,sy],i) => {
+    ctx.fillStyle = `rgba(255,255,255,${0.15+Math.sin(i)*0.08})`;
+    ctx.beginPath(); ctx.arc(sx, sy, 1.5+i%2, 0, Math.PI*2); ctx.fill();
+  });
+
+  // ── CARD ────────────────────────────────────────────────────
+  const PAD = 40, R = 48;
+  const CW = W - PAD*2, CH = H - PAD*2;
+
+  ctx.fillStyle = 'rgba(14,14,22,0.95)';
+  rrPath(ctx, PAD, PAD, CW, CH, R);
+  ctx.fill();
+
+  // Card border
+  ctx.strokeStyle = hexA(ai.color, 0.40);
+  ctx.lineWidth = 2;
+  rrPath(ctx, PAD, PAD, CW, CH, R);
+  ctx.stroke();
+
+  // Inner top glow
+  const cardGlow = ctx.createRadialGradient(W/2, PAD+40, 10, W/2, PAD+40, 420);
+  cardGlow.addColorStop(0, hexA(ai.color, 0.20));
+  cardGlow.addColorStop(1, hexA(ai.color, 0));
+  ctx.fillStyle = cardGlow;
+  rrPath(ctx, PAD, PAD, CW, CH, R);
+  ctx.fill();
+
+  // ── HEADER EYEBROW ─────────────────────────────────────────
+  ctx.textAlign = 'center';
+  ctx.fillStyle = 'rgba(255,255,255,0.35)';
+  ctx.font = `400 24px 'Noto Sans KR', sans-serif`;
+  ctx.letterSpacing = '0.12em';
+  ctx.fillText('당신의  AI  유형은', W/2, PAD + 66);
+  ctx.letterSpacing = '0';
+
+  // ── AVATAR ─────────────────────────────────────────────────
+  const AVR = 150, AVCX = W/2, AVCY = PAD + 86 + AVR + 12;
+
+  // Outer ring glow
+  const avatarGlow = ctx.createRadialGradient(AVCX, AVCY, AVR*0.3, AVCX, AVCY, AVR*1.5);
+  avatarGlow.addColorStop(0, hexA(ai.color, 0.18));
+  avatarGlow.addColorStop(1, hexA(ai.color, 0));
+  ctx.fillStyle = avatarGlow;
+  ctx.beginPath(); ctx.arc(AVCX, AVCY, AVR*1.4, 0, Math.PI*2); ctx.fill();
+
+  // Avatar bg
+  const avGrd = ctx.createRadialGradient(AVCX, AVCY-20, 10, AVCX, AVCY, AVR);
+  avGrd.addColorStop(0, hexA(ai.color, 0.32));
+  avGrd.addColorStop(1, hexA(ai.color, 0.08));
+  ctx.fillStyle = avGrd;
+  ctx.beginPath(); ctx.arc(AVCX, AVCY, AVR, 0, Math.PI*2); ctx.fill();
+
+  // Avatar ring
+  ctx.strokeStyle = hexA(ai.color, 0.55);
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(AVCX, AVCY, AVR, 0, Math.PI*2); ctx.stroke();
+
+  // Character
+  await drawCharacter(ctx, topKey, AVCX, AVCY, AVR * 2);
+
+  // ── AI NAME ────────────────────────────────────────────────
+  const nameY = AVCY + AVR + 52;
+  ctx.textAlign = 'center';
+  ctx.fillStyle = ai.color;
+  ctx.font = `900 72px 'Bebas Neue', 'Noto Sans KR', sans-serif`;
+  ctx.fillText(ai.name, W/2, nameY);
+
+  // Tagline
+  ctx.fillStyle = 'rgba(180,175,200,0.8)';
+  ctx.font = `400 26px 'Noto Sans KR', sans-serif`;
+  ctx.fillText(ai.tagline, W/2, nameY + 44);
+
+  // ── DIVIDER 1 ──────────────────────────────────────────────
+  const div1Y = nameY + 72;
+  ctx.fillStyle = 'rgba(255,255,255,0.09)';
+  ctx.fillRect(PAD+60, div1Y, CW-120, 1);
+
+  // ── TRAITS ─────────────────────────────────────────────────
+  let ty = div1Y + 30;
+  const TX = PAD + 72;
+  const traits4 = ai.traits.slice(0, 4);
+
+  traits4.forEach(t => {
+    const cleanDesc = t.desc.replace(/<[^>]+>/g, '');
+    // Icon bg pill
+    ctx.fillStyle = hexA(ai.color, 0.12);
+    rrPath(ctx, TX - 4, ty - 20, 40, 40, 10);
+    ctx.fill();
+
+    // Icon
+    ctx.font = `26px sans-serif`;
+    ctx.textAlign = 'left';
+    ctx.fillText(t.icon, TX, ty + 6);
+
+    // Label
+    ctx.fillStyle = '#F0EFE8';
+    ctx.font = `700 26px 'Noto Sans KR', sans-serif`;
+    ctx.fillText(t.label, TX + 54, ty - 1);
+
+    // Desc
+    ctx.fillStyle = 'rgba(165,160,185,0.85)';
+    ctx.font = `400 22px 'Noto Sans KR', sans-serif`;
+    const descLines = wrapText(ctx, cleanDesc, CW - 180);
+    descLines.slice(0,2).forEach((line, li) => {
+      ctx.fillText(line, TX + 54, ty + 28 + li * 28);
+    });
+
+    ty += descLines.length > 1 ? 90 : 72;
+  });
+
+  // ── DIVIDER 2 ──────────────────────────────────────────────
+  ty += 6;
+  ctx.fillStyle = 'rgba(255,255,255,0.09)';
+  ctx.fillRect(PAD+60, ty, CW-120, 1);
+  ty += 26;
+
+  // ── SCORE CHIPS ────────────────────────────────────────────
+  const chipW = (CW - 120 - 20) / 2;
+  ai.desc_scores.forEach((s, i) => {
+    const cx2 = PAD + 60 + i * (chipW + 20);
+    ctx.fillStyle = 'rgba(26,26,40,0.9)';
+    rrPath(ctx, cx2, ty, chipW, 90, 18);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.10)';
+    ctx.lineWidth = 1.5;
+    rrPath(ctx, cx2, ty, chipW, 90, 18);
+    ctx.stroke();
+    ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(140,135,160,0.8)';
+    ctx.font = `400 20px 'Noto Sans KR', sans-serif`;
+    ctx.fillText(s.label, cx2 + chipW/2, ty + 30);
+    ctx.fillStyle = ai.color;
+    ctx.font = `700 38px 'Noto Sans KR', sans-serif`;
+    ctx.fillText(s.val, cx2 + chipW/2, ty + 70);
+  });
+  ty += 110;
+
+  // ── DIVIDER 3 ──────────────────────────────────────────────
+  ctx.fillStyle = 'rgba(255,255,255,0.09)';
+  ctx.fillRect(PAD+60, ty, CW-120, 1);
+  ty += 24;
+
+  // ── MATCH BARS ─────────────────────────────────────────────
+  ctx.textAlign = 'left';
+  ctx.fillStyle = 'rgba(140,135,160,0.7)';
+  ctx.font = `400 20px 'Noto Sans KR', sans-serif`;
+  ctx.fillText('▸  다른 AI와의 유사도', PAD+64, ty + 2);
+  ty += 28;
+
+  const totalScore = Object.values(scores).reduce((a,b)=>a+b,0) || 1;
+  const allSorted = Object.entries(scores).sort((a,b)=>b[1]-a[1]);
+  const barAreaW = CW - 120;
+  const nameW = 160, pctW = 60, barW = barAreaW - nameW - pctW - 20;
+
+  allSorted.forEach(([key, val]) => {
+    const a2 = AI_TYPES[key];
+    const pct = Math.round((val / totalScore) * 100);
+    const bx = PAD + 60;
+
+    ctx.fillStyle = 'rgba(195,190,215,0.85)';
+    ctx.font = `400 22px 'Noto Sans KR', sans-serif`;
+    ctx.textAlign = 'left';
+    ctx.fillText(a2.name, bx, ty + 13);
+
+    // Bar bg
+    ctx.fillStyle = 'rgba(255,255,255,0.08)';
+    rrPath(ctx, bx + nameW, ty + 4, barW, 10, 5);
+    ctx.fill();
+
+    // Bar fill
+    const fillW = Math.max(10, barW * pct / 100);
+    const barGrad = ctx.createLinearGradient(bx+nameW, 0, bx+nameW+fillW, 0);
+    barGrad.addColorStop(0, a2.color);
+    barGrad.addColorStop(1, hexA(a2.color, 0.6));
+    ctx.fillStyle = barGrad;
+    rrPath(ctx, bx + nameW, ty + 4, fillW, 10, 5);
+    ctx.fill();
+
+    ctx.fillStyle = 'rgba(140,135,160,0.7)';
+    ctx.font = `400 20px 'Noto Sans KR', sans-serif`;
+    ctx.textAlign = 'right';
+    ctx.fillText(pct + '%', bx + nameW + barW + pctW - 2, ty + 13);
+
+    ty += 34;
+  });
+
+  // ── FOOTER ─────────────────────────────────────────────────
+  const footerY = H - PAD - 60;
+  ctx.fillStyle = 'rgba(255,255,255,0.07)';
+  ctx.fillRect(PAD+60, footerY, CW-120, 1);
+
+  ctx.fillStyle = 'rgba(100,95,120,0.7)';
+  ctx.font = `400 20px 'Noto Sans KR', sans-serif`;
+  ctx.textAlign = 'left';
+  ctx.fillText('AI 유형 테스트 2026', PAD + 70, footerY + 32);
+
+  // Footer badge
+  const badgeText = ai.name;
+  ctx.font = `700 19px 'Noto Sans KR', sans-serif`;
+  const bw = ctx.measureText(badgeText).width + 32;
+  const bx2 = W - PAD - 60 - bw;
+  const by2 = footerY + 14;
+  ctx.fillStyle = hexA(ai.color, 0.18);
+  rrPath(ctx, bx2, by2, bw, 32, 16);
+  ctx.fill();
+  ctx.strokeStyle = hexA(ai.color, 0.45);
+  ctx.lineWidth = 1.2;
+  rrPath(ctx, bx2, by2, bw, 32, 16);
+  ctx.stroke();
+  ctx.fillStyle = ai.color;
+  ctx.textAlign = 'center';
+  ctx.fillText(badgeText, bx2 + bw/2, by2 + 22);
+
+  return { canvas, topKey, ai };
+}
+
+function saveCard() {
+  if(!_cacheReady || !_cachedBlob) {
+    showToast('⏳ 이미지 준비 중이에요, 잠시 후 다시 눌러주세요!');
+    if(!_cachedCanvas) prepareShareImage();
+    return;
+  }
+
+  var sorted = Object.entries(scores).sort((a,b)=>b[1]-a[1]);
+  var topKey  = sorted[0][0];
+  var fileName = 'ai_type_' + topKey + '.png';
+
+  // ── iOS (Safari / WebView) ──────────────────────────────
+  // download 속성 미지원 → Web Share API 이미지 저장 or 새 탭
+  if(_isIOS) {
+    var file = new File([_cachedBlob], fileName, { type: 'image/png' });
+    if(navigator.share && navigator.canShare && navigator.canShare({ files:[file] })) {
+      navigator.share({ files:[file], title:'AI 유형 테스트 결과' })
+        .catch(function(e) {
+          if(e.name !== 'AbortError') _iosFallbackSave();
+        });
+    } else {
+      _iosFallbackSave();
+    }
+    return;
+  }
+
+  // ── Android / PC — blob 1회 다운로드 ──────────────────
+  var url = URL.createObjectURL(_cachedBlob);
+  var a = document.createElement('a');
+  a.href = url; a.download = fileName;
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 5000);
+
+  if(_isAndroidWebView) {
+    // 시스템 알림이 대신 표시 — 웹 알럿 생략
+  } else if(_isAndroidBrowser) {
+    setTimeout(function(){ showToast('📸 이미지를 저장했어요! 갤러리를 확인해주세요.'); }, 300);
+  } else {
+    setTimeout(function(){ showToast('✅ 이미지가 저장되었어요!'); }, 300);
+  }
+}
+
+function _iosFallbackSave() {
+  // iOS에서 share 불가 시 → 새 탭 열기 (길게 눌러 사진 저장 안내)
+  var url = URL.createObjectURL(_cachedBlob);
+  var win = window.open(url, '_blank');
+  if(win) {
+    showToast('📸 이미지를 길게 눌러 사진첩에 저장하세요!');
+  } else {
+    showToast('⚠️ 팝업 차단으로 저장 실패. 브라우저 설정을 확인해주세요.');
+  }
+}
+
+// ── SNS 공유하기 ── 캐시 활용으로 iOS 제스처 컨텍스트 유지
+function shareCardToSNS() {
+  if(!_cacheReady || !_cachedBlob) {
+    showToast('⏳ 이미지 준비 중이에요, 잠시 후 다시 눌러주세요!');
+    if(!_cachedCanvas) prepareShareImage();
+    return;
+  }
+
+  var sorted = Object.entries(scores).sort((a,b)=>b[1]-a[1]);
+  var topKey  = sorted[0][0];
+  var ai      = AI_TYPES[topKey];
+  var fileName  = 'ai_type_' + topKey + '.png';
+  var shareText = '나의 AI 유형은 ' + ai.name + '!\n' + ai.tagline + '\n\n#나는어떤AI #AI유형테스트';
+
+  // ── Web Share API 지원 환경 (iOS / Android 브라우저) ───
+  if(navigator.share) {
+    var file = new File([_cachedBlob], fileName, { type: 'image/png' });
+
+    // 1순위: 파일 포함 공유 (이미지를 카톡, 인스타 등으로 직접 공유)
+    if(navigator.canShare && navigator.canShare({ files:[file] })) {
+      navigator.share({ files:[file], title:'AI 유형 테스트 결과', text:shareText })
+        .catch(function(e) {
+          if(e.name === 'AbortError') return;
+          // 파일 공유 실패 → 텍스트만 공유
+          _tryTextShare(shareText);
+        });
+      return;
+    }
+    // 2순위: 파일 미지원 → 텍스트만 공유
+    _tryTextShare(shareText);
+    return;
+  }
+
+  // ── Web Share 미지원 (PC 등) → 이미지 저장 + 안내 ─────
+  var url = URL.createObjectURL(_cachedBlob);
+  var a = document.createElement('a');
+  a.href = url; a.download = fileName;
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 5000);
+  showToast('📷 이미지를 저장했어요! SNS에 직접 공유해보세요.');
+}
+
+function _tryTextShare(text) {
+  if(!navigator.share) return;
+  navigator.share({ title:'AI 유형 테스트 결과', text:text })
+    .catch(function(){});
+}
+
+// ============================================================
+// SHARE
+// ============================================================
+
+function getShareText() {
+  const sorted = Object.entries(scores).sort((a,b)=>b[1]-a[1]);
+  const ai = AI_TYPES[sorted[0][0]];
+  return `나의 AI 유형은 ${ai.name}!\n"${ai.tagline}"\n\n#나는어떤AI #AI유형테스트`;
+}
+
+
+
+
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+function restartQuiz() {
+  scores = { chatgpt:0, gemini:0, claude:0, deepseek:0, copilot:0, perplexity:0 };
+  currentQ = 0; answers = [];
+  showScreen('intro');
+}
+
+// Init
+createStars();
+</script>
+</body>
+</html>
